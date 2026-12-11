@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65e570ffa7fd0a6eb353ef32602c8841cc966e147e9d927acba71584d145d113 -->
+<!-- phil-dev source-sha256=ec83c96efcf8d82b6eaacf51626fca0246bf9d8c2fe6c39ee1746e49bfd4189c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,14 @@ Tous les changements notables de `tilttek/dice-tower` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-11
 
-La prochaine version est la 0.1.3-alpha.
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-twig-component`), pour son durcissement des requêtes
+  auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.3-alpha - 2026-12-01
 
 ### Sécurité
 
