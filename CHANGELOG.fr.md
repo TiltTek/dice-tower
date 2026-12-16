@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec83c96efcf8d82b6eaacf51626fca0246bf9d8c2fe6c39ee1746e49bfd4189c -->
+<!-- phil-dev source-sha256=97b162b29abc18f7944e37fd5b9212b1dbde2986f96605dfed082cfb62876214 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,36 @@
 Tous les changements notables de `tilttek/dice-tower` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.0-alpha - 2026-12-16
+
+### Sécurité
+
+- Les positions d'une tour sont comptées par table, à partir de 1, par un curseur que chaque table garde dans la
+  nouvelle table `tilttek_dice_tower_cursor` et que le stockage avance dans une transaction : jusqu'ici, elles étaient
+  tirées d'une seule séquence pour toutes les tours, si bien que les trous entre les entrées d'une table disaient à
+  ses spectateurs combien les autres tables lançaient. `TowerDrop` a pour clé sa table et sa position, et la position
+  d'un dépôt effacé n'est jamais redonnée. Les dépôts déjà gardés sont renumérotés par la migration de
+  `doc/upgrading.md` (T-95).
+- `DiceTower::renew($table)` fait passer une table à la génération suivante de son sujet, pour qu'une application
+  l'appelle quand un spectateur perd l'accès : jusqu'ici, l'abonnement et le témoin d'autorisation donnés à un ancien
+  spectateur continuaient de recevoir chaque jet de la table. L'ancien sujet en est averti une fois,
+  `{"renewed": true}` ; la route des entrées manquées donne à un spectateur autorisé l'adresse du nouveau sujet et son
+  autorisation, et le contrôleur de la surcouche s'y abonne de nouveau (T-33).
+- Exige `symfony/http-foundation` et `symfony/http-kernel` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16
+  corrigent les avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés :
+  `symfony/http-foundation` `CVE-2026-149603` (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé),
+  `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267` ;
+  `symfony/http-kernel` `CVE-2026-149617` (élevé), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` et `CVE-2026-151743`.
+
+### Modifié
+
+- `TowerDropRepository` a `generation()` et `renew()`, `TowerPublisher` a `renewed()`, `TowerTopics` prend le journal
+  des tours et donne un sujet à une génération, et `TowerDrop::drop()` prend la position, après la table. La réponse de
+  la route des entrées manquées porte `hub`, l'adresse à laquelle s'abonner.
+- Les dépendances de développement prennent `phil/ux-kit` 0.9, la version mineure publiée le 2026-12-11, et aucune plus
+  ancienne.
 
 ## 0.1.4-alpha - 2026-12-11
 

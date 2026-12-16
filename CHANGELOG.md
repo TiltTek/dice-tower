@@ -6,6 +6,34 @@ All notable changes to `tilttek/dice-tower` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.0-alpha - 2026-12-16
+
+### Security
+
+- The positions of a tower are counted per table, from 1, by a cursor each table keeps in the new table
+  `tilttek_dice_tower_cursor` and the store advances in a transaction: until now they were drawn from one sequence for
+  every tower, so that the gaps between a table's entries told its viewers how much the other tables rolled.
+  `TowerDrop` is keyed by its table and its position, and an erased drop's position is never given again. The drops
+  already kept are renumbered by the migration of `doc/upgrading.md` (T-95).
+- `DiceTower::renew($table)` moves a table to the next generation of its topic, for an application to call when a
+  viewer loses access: until now the subscription and the authorization cookie given to a former viewer kept receiving
+  every roll of the table. The former topic is told once, `{"renewed": true}`; the route of the missed entries gives
+  an allowed viewer the address of the new topic and its authorization, and the overlay's controller subscribes again
+  from it (T-33).
+- Requires `symfony/http-foundation` and `symfony/http-kernel` 8.2.2: the security releases of Symfony of 2026-12-16 fix
+  the advisories on the earlier versions, which are no longer accepted. The advisories fixed: `symfony/http-foundation`
+  `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`,
+  `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`; `symfony/http-kernel` `CVE-2026-149617` (high),
+  `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`, `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and
+  `CVE-2026-151743`.
+
+### Changed
+
+- `TowerDropRepository` has `generation()` and `renew()`, `TowerPublisher` has `renewed()`, `TowerTopics` takes the
+  log of the towers and gives a topic at a generation, and `TowerDrop::drop()` takes the position, after the table. The
+  answer of the route of the missed entries carries `hub`, the address to subscribe to.
+- The development requirements take `phil/ux-kit` 0.9, the minor version published on 2026-12-11, and no earlier one.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Security
